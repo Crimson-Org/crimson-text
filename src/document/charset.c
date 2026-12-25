@@ -32,18 +32,18 @@ gboolean has_byte_order_mark(const char *bytes, gsize length) {
 }
 
 
+/* A string has memory even without text, which GIO needs, since writing bytes without any never finishes */
 GBytes *encode_text(const char *text, const char *charset, GError **error) {
 	int index = find_charset(charset);
 	if (index < 0)
-		return g_bytes_new(text, strlen(text));
+		return g_string_free_to_bytes(g_string_new(text));
 	gsize length = 0;
 	g_autofree char *converted = g_convert(text, -1, CHARSETS[index].charset, "UTF-8", NULL, &length, error);
 	if (!converted)
 		return NULL;
-	GByteArray *bytes = g_byte_array_sized_new(length + CHARSETS[index].mark_length);
-	g_byte_array_append(bytes, (const guint8 *)CHARSETS[index].mark, CHARSETS[index].mark_length);
-	g_byte_array_append(bytes, (const guint8 *)converted, length);
-	return g_byte_array_free_to_bytes(bytes);
+	GString *bytes = g_string_new_len(CHARSETS[index].mark, (gssize)CHARSETS[index].mark_length);
+	g_string_append_len(bytes, converted, (gssize)length);
+	return g_string_free_to_bytes(bytes);
 }
 
 
