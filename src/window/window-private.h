@@ -18,7 +18,6 @@ struct Window {
 	/* The window has shown a document or the empty page, so it no longer opens blank */
 	gboolean is_started;
 	/* Toast showing the text size while zooming */
-	AdwToast *zoom_toast;
 };
 
 Tab *get_current_tab(Window *window);

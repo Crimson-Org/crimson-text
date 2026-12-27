@@ -4,6 +4,7 @@
 #include "common/app/identity.h"
 #include "common/app/log.h"
 #include "common/app/startup.h"
+#include "common/widgets/toasts.h"
 #include "common/window/file-drop.h"
 #include "common/window/navigation.h"
 #include "app/launch.h"
@@ -136,7 +137,7 @@ static void notice_tab_state(Tab *tab, gpointer data) {
 
 static void show_tab_message(Tab *tab, const char *message, gpointer data) {
 	Window *window = data;
-	adw_toast_overlay_add_toast(ADW_TOAST_OVERLAY(window->toasts), adw_toast_new(message));
+	adw_toast_overlay_add_toast(ADW_TOAST_OVERLAY(window->toasts), create_message_toast(message));
 }
 
 
@@ -662,20 +663,13 @@ static void add_actions(Window *window) {
 }
 
 
-static void free_window(gpointer data) {
-	Window *window = data;
-	g_clear_weak_pointer(&window->zoom_toast);
-	g_free(window);
-}
-
-
 Window *create_window(GtkApplication *application) {
 	Window *window = g_new0(Window, 1);
 	WindowState state;
 	load_window_state(&state);
 	window->shows_sidebar = state.shows_sidebar;
 	window->window = adw_application_window_new(application);
-	g_object_set_data_full(G_OBJECT(window->window), "window", window, free_window);
+	g_object_set_data_full(G_OBJECT(window->window), "window", window, g_free);
 	gtk_window_set_title(GTK_WINDOW(window->window), TEXT_APPLICATION_NAME);
 	watch_window_frames(window->window);
 	apply_window_geometry(GTK_WINDOW(window->window), &state.geometry);

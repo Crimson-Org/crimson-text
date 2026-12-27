@@ -1,13 +1,14 @@
 #include <adwaita.h>
 
 #include "app/launch.h"
+#include "common/widgets/toasts.h"
 
 
 /* Shows a short message in the toast area of the window holding the widget */
 void show_widget_message(GtkWidget *widget, const char *message) {
 	GtkWidget *toasts = gtk_widget_get_ancestor(widget, ADW_TYPE_TOAST_OVERLAY);
 	if (toasts)
-		adw_toast_overlay_add_toast(ADW_TOAST_OVERLAY(toasts), adw_toast_new(message));
+		adw_toast_overlay_add_toast(ADW_TOAST_OVERLAY(toasts), create_message_toast(message));
 	else
 		g_warning("%s", message);
 }
