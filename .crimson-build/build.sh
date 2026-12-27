@@ -131,7 +131,6 @@ crimson_each() {
 
 export PROGRAM="crimson-text"
 export APPLICATION_ID="io.github.CrimsonOrg.CrimsonText"
-export VERSION="0.1.0"
 export PREFIX="${HOME}/.local"
 export STD="c11"
 export WARN="-Wall -Wextra -Wpedantic -Werror -Wno-unused-parameter"
@@ -141,7 +140,6 @@ export ADWAITA_MINOR="7"
 export SOURCE_VIEW_MINOR="12"
 export PKGS="gtk4 >= 4.${GTK_MINOR} libadwaita-1 >= 1.${ADWAITA_MINOR} gtksourceview-5 >= 5.${SOURCE_VIEW_MINOR} libcurl glycin-2"
 export LIBS="-lm"
-export DEFINES="-DAPPLICATION_VERSION=\"${VERSION}\""
 export VERSION_CHECKS="-DGDK_VERSION_MIN_REQUIRED=GDK_VERSION_4_${GTK_MINOR} -DGDK_VERSION_MAX_ALLOWED=GDK_VERSION_4_${GTK_MINOR} -DADW_VERSION_MIN_REQUIRED=ADW_VERSION_1_${ADWAITA_MINOR} -DADW_VERSION_MAX_ALLOWED=ADW_VERSION_1_${ADWAITA_MINOR} -DGTK_SOURCE_VERSION_MIN_REQUIRED=GTK_SOURCE_VERSION_5_${SOURCE_VIEW_MINOR} -DGTK_SOURCE_VERSION_MAX_ALLOWED=GTK_SOURCE_VERSION_5_${SOURCE_VIEW_MINOR}"
 export INCLUDES="-Isrc -Isubprojects/crimson-core/src"
 export HEADERS="src/*/*.h subprojects/crimson-core/src/*/*.h subprojects/crimson-core/src/*/*/*.h"
@@ -156,14 +154,16 @@ printf '==> %s\n' 'mkdir build/obj'
 crimson_mkdir "build/obj"
 printf '==> %s\n' 'glib-compile-resources --sourcedir assets --target build/resources.c --generate-source assets/crimson-text.gresource.xml'
 glib-compile-resources --sourcedir assets --target build/resources.c --generate-source assets/crimson-text.gresource.xml
+printf '==> %s\n' 'sh subprojects/crimson-core/scripts/version.sh'
+sh subprojects/crimson-core/scripts/version.sh
 printf '==> %s\n' 'glib-compile-resources --sourcedir subprojects/crimson-core/assets --target build/core-resources.c --generate-source subprojects/crimson-core/assets/crimson-core.gresource.xml'
 glib-compile-resources --sourcedir subprojects/crimson-core/assets --target build/core-resources.c --generate-source subprojects/crimson-core/assets/crimson-core.gresource.xml
 printf '==> %s\n' 'each src/*.c src/app/*.c src/document/*.c src/editor/*.c src/view/*.c src/window/*.c subprojects/crimson-core/src/common/*/*.c subprojects/crimson-core/src/source/*.c'
-crimson_each "src/*.c src/app/*.c src/document/*.c src/editor/*.c src/view/*.c src/window/*.c subprojects/crimson-core/src/common/*/*.c subprojects/crimson-core/src/source/*.c" "build/obj/{id}.o" 'cc -std=${STD} $WARN $OPT $DEFINES $VERSION_CHECKS $INCLUDES $(pkg-config --cflags "$PKGS" | sed "s/-I/-isystem /g") -c {from} -o {to}' "${HEADERS}" "src/*.c src/app/*.c src/document/*.c src/editor/*.c src/view/*.c src/window/*.c subprojects/crimson-core/src/common/*/*.c subprojects/crimson-core/src/source/*.c src/md4c/*.c build/resources.c build/core-resources.c"
+crimson_each "src/*.c src/app/*.c src/document/*.c src/editor/*.c src/view/*.c src/window/*.c subprojects/crimson-core/src/common/*/*.c subprojects/crimson-core/src/source/*.c" "build/obj/{id}.o" 'cc -std=${STD} $WARN $OPT $VERSION_CHECKS $INCLUDES $(pkg-config --cflags "$PKGS" | sed "s/-I/-isystem /g") -c {from} -o {to}' "${HEADERS}" "src/*.c src/app/*.c src/document/*.c src/editor/*.c src/view/*.c src/window/*.c subprojects/crimson-core/src/common/*/*.c subprojects/crimson-core/src/source/*.c src/md4c/*.c build/version.c build/resources.c build/core-resources.c"
 printf '==> %s\n' 'each src/md4c/*.c'
-crimson_each "src/md4c/*.c" "build/obj/{id}.o" 'cc -std=gnu11 $OPT -w -c {from} -o {to}' "src/md4c/*.h" "src/*.c src/app/*.c src/document/*.c src/editor/*.c src/view/*.c src/window/*.c subprojects/crimson-core/src/common/*/*.c subprojects/crimson-core/src/source/*.c src/md4c/*.c build/resources.c build/core-resources.c"
-printf '==> %s\n' 'each build/resources.c build/core-resources.c'
-crimson_each "build/resources.c build/core-resources.c" "build/obj/{id}.o" 'cc -std=gnu11 $OPT $(pkg-config --cflags gio-2.0) -c {from} -o {to}' "" "src/*.c src/app/*.c src/document/*.c src/editor/*.c src/view/*.c src/window/*.c subprojects/crimson-core/src/common/*/*.c subprojects/crimson-core/src/source/*.c src/md4c/*.c build/resources.c build/core-resources.c"
+crimson_each "src/md4c/*.c" "build/obj/{id}.o" 'cc -std=gnu11 $OPT -w -c {from} -o {to}' "src/md4c/*.h" "src/*.c src/app/*.c src/document/*.c src/editor/*.c src/view/*.c src/window/*.c subprojects/crimson-core/src/common/*/*.c subprojects/crimson-core/src/source/*.c src/md4c/*.c build/version.c build/resources.c build/core-resources.c"
+printf '==> %s\n' 'each build/version.c build/resources.c build/core-resources.c'
+crimson_each "build/version.c build/resources.c build/core-resources.c" "build/obj/{id}.o" 'cc -std=gnu11 $OPT $(pkg-config --cflags gio-2.0) -c {from} -o {to}' "" "src/*.c src/app/*.c src/document/*.c src/editor/*.c src/view/*.c src/window/*.c subprojects/crimson-core/src/common/*/*.c subprojects/crimson-core/src/source/*.c src/md4c/*.c build/version.c build/resources.c build/core-resources.c"
 printf '==> %s\n' 'cc -o build/${PROGRAM} build/obj/*.o $(pkg-config --libs "$PKGS") $LIBS'
 cc -o build/${PROGRAM} build/obj/*.o $(pkg-config --libs "$PKGS") $LIBS
 printf '==> %s\n' 'copy build/${PROGRAM} to .${PROGRAM}.new'
